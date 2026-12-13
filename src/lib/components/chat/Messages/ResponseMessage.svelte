@@ -744,6 +744,22 @@
 			contentContainerElement.removeEventListener('copy', contentCopyHandler);
 		}
 	});
+
+  // TODO make sure this is the right location for this
+  const getResponseStatus = (message: MessageType) => {
+    if (message.error) {
+      return 'Error';
+    } else if (!message.done) {
+      if (message.content) { // TODO verify this is the best way to check this
+        return 'Streaming...';
+      } else {
+        return 'Starting...';
+      }
+    } else {
+      return 'Complete';
+    }
+  };
+
 </script>
 
 <DeleteConfirmDialog
@@ -802,7 +818,9 @@
 			{/if}
 
 			<div>
-				<LiveSessionWidget text="test text" />
+				{#if isLastMessage}
+					<LiveSessionWidget responseStatus={getResponseStatus(message)} />
+				{/if}
 				<!-- TODO REMOVE this is the div that shows up with chat-assistant and is the response text from the assistant -->
 				<div class="chat-{message.role} w-full min-w-full">
 					<div>
