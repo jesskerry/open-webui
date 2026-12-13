@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Literal
 from uuid import uuid4
@@ -19,6 +20,7 @@ from open_webui.config import (
     CONTEXT_COMPACTION_TOKEN_THRESHOLD,
     ENABLE_ADMIN_CHAT_ACCESS,
     ENABLE_ADMIN_EXPORT,
+    ENV
 )
 from open_webui.constants import ERROR_MESSAGES
 from open_webui.events import EVENTS, publish_event
@@ -1872,6 +1874,79 @@ async def delete_chat_message_by_id(
     )
     return await chat_response(chat, db=db)
 
+# Mock SSE source for LiveSessionWidget
+@router.get('/{id}/messages/{message_id}/mockSSE')
+async def mock_sse(
+    id: str,
+    message_id: str,
+    user=Depends(get_verified_user),
+    db: AsyncSession = Depends(get_async_session)
+):
+    # only allow this endpoint in development mode
+    if ENV != 'dev':
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=ERROR_MESSAGES.NOT_FOUND,
+        )
+
+    # get the chat information
+    chat = await Chats.get_chat_by_id(id, db=db)
+
+    # check if the user has access to the chat
+    if not chat:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=ERROR_MESSAGES.ACCESS_PROHIBITED,
+        )
+
+    if chat.user_id != user.id and not (user.role == 'admin' and ENABLE_ADMIN_CHAT_ACCESS):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=ERROR_MESSAGES.ACCESS_PROHIBITED,
+        )
+
+    # get the message information
+    message = await Chats.get_message_by_id_and_message_id(id, message_id)
+
+    # check if the message belongs to the chat and if the user has access to it
+    if message and (message.get('user_id') or chat.user_id) != chat.user_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=ERROR_MESSAGES.ACCESS_PROHIBITED,
+        )    
+
+    # define the mock SSE event data
+    mock_events = [
+      {
+          "type": "widget_delta",
+          "data": {"messageId": message_id, "type": "step", "id": "retrieval", "label": "Searching docs", "status": "running"}
+      },
+      {
+          "type": "widget_delta",
+          "data": {"messageId": message_id, "type": "metric", "key": "sources", "label": "Sources", "value": 3}
+      },
+      {
+          "type": "widget_delta",
+          "data": {"messageId": message_id, "type": "step", "id": "retrieval", "status": "complete"}
+      },
+      {
+          "type": "widget_done",
+          "data": {"messageId": message_id}
+      }
+    ]
+
+    # simulate a mock stream of SSE events
+    async def event_stream():
+        for event in mock_events:
+            await asyncio.sleep(3)  # Simulate a delay before sending the event
+            yield f"event: {event['type']}\ndata: {JSONCodec.dumps(event['data'])}\n\n"
+
+    # return a StreamingResponse with the mock SSE events
+    return StreamingResponse(
+        event_stream(),
+        media_type='text/event-stream',
+    )
+        
 
 # Send Chat Message Event By Id
 class EventForm(BaseModel):
