@@ -71,6 +71,7 @@
 	import OutputEditView from './OutputEditView.svelte';
 	import { getOutputText, replaceOutputMessageText, type OutputItem } from './structuredOutput';
 	import { getChatContext } from '$lib/components/chat/context';
+	import LiveSessionWidget from './LiveSessionWidget.svelte';
 
 	const { audioQueue, models } = getChatContext();
 
@@ -801,6 +802,8 @@
 			{/if}
 
 			<div>
+				<LiveSessionWidget text="test text" />
+				<!-- TODO REMOVE this is the div that shows up with chat-assistant and is the response text from the assistant -->
 				<div class="chat-{message.role} w-full min-w-full">
 					<div>
 						{#if model?.info?.meta?.capabilities?.status_updates ?? true}
@@ -1061,6 +1064,7 @@
 					</div>
 				</div>
 
+				<!-- TODO REMOVEif we're in compact preview mode and have a response timestamp, show the timestamp -->
 				{#if compactPreview && responseTimestamp}
 					<div class="mt-0.5 flex justify-start whitespace-nowrap text-base-600 dark:text-base-500">
 						<Tooltip
@@ -1076,6 +1080,7 @@
 							</time>
 						</Tooltip>
 					</div>
+					<!-- TODO REMOVE if we're not editing, display the buttons container -->
 				{:else if !edit}
 					<div
 						bind:this={buttonsContainerElement}
