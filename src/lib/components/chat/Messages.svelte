@@ -24,6 +24,7 @@
 	export let chatId = '';
 	const { temporary } = getChatContext();
 	export let user = $_user;
+	export let liveParticipantsCount = 0;
 
 	export let prompt;
 	export let history = {};
@@ -575,6 +576,7 @@
 								{onInsertToNote}
 								{onOpenArtifacts}
 								{writeAccess}
+                {liveParticipantsCount}
 							/>
 						{/each}
 					</ul>

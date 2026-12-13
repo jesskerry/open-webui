@@ -140,6 +140,7 @@
 			(item) => item?.type === 'open_webui:context_compaction' && item.status === 'in_progress'
 		);
 	export let selectedModels = [];
+	export let liveParticipantsCount = 0;
 
 	let messageSource = history.messages[messageId];
 	let message: MessageType = structuredClone(messageSource);
@@ -819,7 +820,7 @@
 
 			<div>
 				{#if isLastMessage}
-					<LiveSessionWidget responseStatus={getResponseStatus(message)} />
+					<LiveSessionWidget responseStatus={getResponseStatus(message)} numSources={message?.sources?.length} viewersCount={liveParticipantsCount} />
 				{/if}
 				<!-- TODO REMOVE this is the div that shows up with chat-assistant and is the response text from the assistant -->
 				<div class="chat-{message.role} w-full min-w-full">

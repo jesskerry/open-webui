@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Icon from '../FileNav/Icon.svelte';
 	import Spinner from '$lib/components/common/Spinner.svelte';
+  import { socketLost } from '$lib/stores';
 
 	// define interface for the timeline events
 	interface TimelineStep {
@@ -27,9 +28,8 @@
 
 	// props
 	export let responseStatus; // TODO does this need a placeholder?
-	export let websocketStatus = 'connected';
-	export let numViewers = 1;
-	export let numSources = 3;
+	export let viewersCount = 1;
+	export let numSources = 0;
 	export let steps: TimelineStep[] = [demoStep1, demoStep2, demoStep3]; // TODO remove placeholder data once wired up
 </script>
 
@@ -40,7 +40,7 @@
 		<div>
 			<!-- steps timeline -->
 			{#each steps as step (step.id)}
-      <!-- if a step is running it gets a shimmer and ellipsis icon, completed steps display a checkmark -->
+				<!-- if a step is running it gets a shimmer and ellipsis icon, completed steps display a checkmark -->
 				<div
 					class={step.status === 'running' ? 'flex gap-1 shimmer dark:opacity-60' : 'flex gap-1'}
 				>
@@ -53,20 +53,22 @@
 				</div>
 			{/each}
 		</div>
-    <!-- metrics and viewers count -->
+		<!-- metrics and viewers count -->
 		<div class="flex flex-col items-end">
-			<p>Viewers: {numViewers}</p>
-			<p>Sources: {numSources}</p>
+			<p>Viewers: {viewersCount}</p>
+			{#if numSources > 0}
+				<p>Sources: {numSources}</p>
+			{/if}
 		</div>
 	</div>
-  <!-- footer with the response and websocket statuses -->
+	<!-- footer with the response and websocket statuses -->
 	<div class="flex justify-between">
 		<div class="flex gap-1">
-			{#if responseStatus === 'Starting' || responseStatus === 'Streaming'}
+			<span>{responseStatus}</span>
+			{#if responseStatus === 'Streaming...'}
 				<Spinner className="size-3.5" />
 			{/if}
-			<span>{responseStatus}</span>
 		</div>
-		<p>WebSocket: {websocketStatus}</p>
+		<p>WebSocket: {$socketLost ? 'Disconnected' : 'Connected'}</p>
 	</div>
 </div>
