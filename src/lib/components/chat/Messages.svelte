@@ -24,7 +24,7 @@
 	export let chatId = '';
 	const { temporary } = getChatContext();
 	export let user = $_user;
-	export let liveParticipantsCount = 0;
+	export let liveParticipantsCount: number | undefined = undefined;
 
 	export let prompt;
 	export let history = {};

@@ -140,7 +140,7 @@
 			(item) => item?.type === 'open_webui:context_compaction' && item.status === 'in_progress'
 		);
 	export let selectedModels = [];
-	export let liveParticipantsCount = 0;
+	export let liveParticipantsCount: number | undefined = undefined;
 
 	let messageSource = history.messages[messageId];
 	let message: MessageType = structuredClone(messageSource);

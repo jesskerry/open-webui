@@ -10,6 +10,7 @@
 	} from '$lib/utils/contextUsage';
 	import { v4 as uuidv4 } from 'uuid';
 	import { toast } from 'svelte-sonner';
+  import { socketLost } from '$lib/stores';
 
 	import { getContext, onDestroy, onMount, tick } from 'svelte';
 	import { fade } from 'svelte/transition';
@@ -6835,7 +6836,7 @@
 										{onSelect}
 										{onInsertToNote}
 										onOpenArtifacts={canOpenArtifacts ? openArtifacts : null}
-                    liveParticipantsCount={liveParticipants?.length + 1} // liveParticpants doesn't include the current user, so add 1 to the count
+                    liveParticipantsCount={roomJoined && !$socketLost ? liveParticipants?.length + 1 : undefined} // liveParticpants doesn't include the current user, so add 1 to the count
 									/>
 								</div>
 							</div>

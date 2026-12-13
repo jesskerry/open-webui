@@ -16,7 +16,7 @@
 	export let chatId;
 	export let selectedModels = [];
 	export let idx = 0;
-	export let liveParticipantsCount = 0;
+	export let liveParticipantsCount: number | undefined = undefined;
 
 	export let history;
 	export let messageId;

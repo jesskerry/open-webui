@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Icon from '../FileNav/Icon.svelte';
 	import Spinner from '$lib/components/common/Spinner.svelte';
-  import { socketLost } from '$lib/stores';
+	import { socketLost } from '$lib/stores';
 
 	// define interface for the timeline events
 	interface TimelineStep {
@@ -28,7 +28,7 @@
 
 	// props
 	export let responseStatus; // TODO does this need a placeholder?
-	export let viewersCount = 1;
+	export let viewersCount: number | undefined = undefined;
 	export let numSources = 0;
 	export let steps: TimelineStep[] = [demoStep1, demoStep2, demoStep3]; // TODO remove placeholder data once wired up
 </script>
@@ -55,7 +55,9 @@
 		</div>
 		<!-- metrics and viewers count -->
 		<div class="flex flex-col items-end">
-			<p>Viewers: {viewersCount}</p>
+			{#if viewersCount !== undefined}
+				<p>Viewers: {viewersCount}</p>
+			{/if}
 			{#if numSources > 0}
 				<p>Sources: {numSources}</p>
 			{/if}
