@@ -24,6 +24,7 @@
 		mobile,
 		socket,
 		socketLost,
+		socketConnectionState,
 		chatId,
 		tags,
 		temporaryChat,
@@ -202,9 +203,17 @@
 		});
 		await socket.set(_socket);
 
+		const updateConnectionState = () => {
+			// Set the socket connection state. If the socket is not connected but is active, set to reconnecting, otherwise set to offline
+			socketConnectionState.set(
+				_socket.connected ? 'Connected' : _socket.active ? 'Reconnecting' : 'Offline'
+			);
+		};
+
 		_socket.on('connect_error', (err) => {
 			console.log('connect_error', err);
 			socketLost.set(true);
+			updateConnectionState();
 		});
 
 		_socket.on('connect', async () => {
@@ -214,6 +223,7 @@
 			clearDisconnectToastTimer();
 
 			socketLost.set(false);
+			updateConnectionState();
 			// Only show "Reconnected" if the user actually saw the disconnect warning
 			if (disconnectWarningShown) {
 				toast.success($i18n.t('Reconnected'));
@@ -268,17 +278,21 @@
 			}
 		});
 
-		_socket.on('reconnect_attempt', (attempt) => {
+    // reconnect attempts belong to _socket.io not _socket in Socket.IO v4
+		_socket.io.on('reconnect_attempt', (attempt) => {
 			console.log('reconnect_attempt', attempt);
+			updateConnectionState();
 		});
 
-		_socket.on('reconnect_failed', () => {
+		_socket.io.on('reconnect_failed', () => {
 			console.log('reconnect_failed');
+			updateConnectionState();
 		});
 
 		_socket.on('disconnect', (reason, details) => {
 			console.log(`Socket ${_socket.id} disconnected due to ${reason}`);
 			socketLost.set(true);
+			updateConnectionState();
 			disconnectReason = reason;
 			disconnectWarningShown = false;
 

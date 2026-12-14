@@ -39,6 +39,8 @@ export const mobile = writable(false);
 
 export const socket: Writable<null | Socket> = writable(null);
 export const socketLost: Writable<boolean> = writable(false);
+export type SocketConnectionState = 'Connected' | 'Reconnecting' | 'Offline';
+export const socketConnectionState: Writable<SocketConnectionState> = writable('Reconnecting');
 
 // Runs when a lost connection comes back, not when it is first made.
 export const onSocketRestored = (callback: () => void) => {

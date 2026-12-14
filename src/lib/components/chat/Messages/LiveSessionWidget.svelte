@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import Icon from '../FileNav/Icon.svelte';
 	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { socketLost } from '$lib/stores';
+	import { socketConnectionState } from '$lib/stores';
 	import { fetchMockWidgetStream } from '$lib/apis/chats/liveSessionWidget';
 	import {
 		reduceLiveSessionWidget,
@@ -117,7 +117,7 @@
 			{#if viewersCount !== undefined}
 				<p>Viewers: {viewersCount}</p>
 			{/if}
-			<p>WebSocket: {$socketLost ? 'Disconnected' : 'Connected'}</p>
+			<p>WebSocket: {$socketConnectionState}</p>
 		</div>
 	</div>
 </div>
