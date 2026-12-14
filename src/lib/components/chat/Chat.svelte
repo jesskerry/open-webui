@@ -6836,7 +6836,7 @@
 										{onSelect}
 										{onInsertToNote}
 										onOpenArtifacts={canOpenArtifacts ? openArtifacts : null}
-                    liveParticipantsCount={roomJoined && !$socketLost ? liveParticipants?.length + 1 : undefined} // liveParticpants doesn't include the current user, so add 1 to the count
+                    liveParticipantsCount={roomJoined && !$socketLost ? liveParticipants?.length + 1 : undefined} // liveParticipants doesn't include the current user, so add 1 to the count
 									/>
 								</div>
 							</div>

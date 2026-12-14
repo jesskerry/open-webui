@@ -1089,7 +1089,6 @@
 					</div>
 				</div>
 
-				<!-- TODO REMOVEif we're in compact preview mode and have a response timestamp, show the timestamp -->
 				{#if compactPreview && responseTimestamp}
 					<div class="mt-0.5 flex justify-start whitespace-nowrap text-base-600 dark:text-base-500">
 						<Tooltip
@@ -1105,7 +1104,6 @@
 							</time>
 						</Tooltip>
 					</div>
-					<!-- TODO REMOVE if we're not editing, display the buttons container -->
 				{:else if !edit}
 					<div
 						bind:this={buttonsContainerElement}

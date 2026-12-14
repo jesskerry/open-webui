@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '../FileNav/Icon.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
 	import { socketConnectionState } from '$lib/stores';
 	import { fetchMockWidgetStream } from '$lib/apis/chats/liveSessionWidget';
 	import {
@@ -22,7 +21,7 @@
 	let sseStreamError: boolean = false;
 
 	onMount(() => {
-		// dont call the mock SSE event stream if the response is already complete or errored
+		// don't call the mock SSE event stream if the response is already complete or errored
 		if (responseStatus === 'Complete' || responseStatus === 'Error') return;
 
 		// call the mock SSE event stream and update the widget state with each event
@@ -110,7 +109,6 @@
 		<div class="flex gap-1 self-end">
 			<span>{responseStatus}</span>
 			{#if responseStatus === 'Streaming...'}
-				<!-- <Spinner className="size-3.5" /> TODO do i want this or want to delete it -->
 			{/if}
 		</div>
 		<div class="flex flex-col items-end">

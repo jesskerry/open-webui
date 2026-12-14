@@ -126,7 +126,7 @@ export function reduceLiveSessionWidget(
   // switch on the type of the data and update the state accordingly
   switch (data.type) {
     case 'step':
-      // if we've already received this step before, get it's current data so we can merge it with the new data
+      // if we've already received this step before, get its current data so we can merge it with the new data
       const currentStepData = currentState.steps[data.id];
 
       return {
