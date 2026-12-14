@@ -84,16 +84,16 @@ The mock endpoint is only available when the backend runs in development mode. T
   - Steps:
     1. Switch to the second chat while the first chat's assistant response is still in progress.
     2. Return to the first chat before the assistant response finishes.
-  - Expected: The first caht's widget updates do not appear in the second chat.
-  - Observed: The second chat widget displayed as expected.
+  - Expected: The first chat's widget updates do not appear in the second chat.
+  - Observed: No first-chat updates appeared in the second chat; the first stream was still progressing when I returned.
 
 - **Regenerate a completed response — Pass**
   - Setup: A chat with a completed assistant response.
   - Steps: Use Regenerate after the action becomes available.
   - Expected: The new response gets a fresh widget state and does not inherit the previous response's steps or metrics.
-  - Observed: The new resposne got a fresh widget.
+  - Observed: The new response got a fresh widget.
 
-- **Stop an active response — not yet checked**
+- **Stop an active response — Pass**
   - Setup: Start a response while the widget stream is active.
   - Steps: Use the Stop control before the response finishes.
   - Expected: The old stream stops updating the widget; existing progress remains visible.
@@ -115,7 +115,7 @@ In the "Testing And Verification" section, the spec mentions testing for "done/e
   - Keyboard focus handling and navigation
   - Reduced motion with the shimmer
   - High-contrast mode: check shimmer behavior, and in dark mode the `dark:opacity-60` as well in high-contrast mode and adjust or disable it if needed.
-  - Confirm whether the presense of HC mode means it's ok that contrast in regular modes fails WCAG standards
+  - Confirm whether the presence of HC mode means it's ok that contrast in regular modes fails WCAG standards
 - Consider whether viewer-count data should use chat context rather than additional prop drilling.
 - Revisit how we want to define the distinction between “Starting...” from “Streaming...” message statuses. The code currently checks whether `message.content` is nonempty, so a response doing tool or other non-text work could potentially remain labeled “Starting...” even though generation is underway.
 - Other production hardening would include validating the event source against real provider behavior and reviewing retry, error, and presence behavior beyond the development mock. Production-grade multi-node presence and artifact persistence were out of scope for this assignment.
