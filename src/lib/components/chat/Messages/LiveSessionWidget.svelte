@@ -67,14 +67,19 @@
 				<!-- if a step is running it gets a shimmer and ellipsis icon, completed steps display a checkmark 
          Unless there was an error with the stream, in which case running events get no shimmer and a - icon -->
 				<div
-					class={step.status === 'running' && !sseStreamError
+					class={step.status === 'running' &&
+					!sseStreamError &&
+					responseStatus !== 'Complete' &&
+					responseStatus !== 'Error'
 						? 'flex gap-1 shimmer dark:opacity-60'
 						: 'flex gap-1'}
 				>
 					<p>{step.label}</p>
 					{#if step.status === 'running'}
 						<Icon
-							name={sseStreamError ? 'minus' : 'three-dots'}
+							name={sseStreamError || responseStatus === 'Complete' || responseStatus === 'Error'
+								? 'minus'
+								: 'three-dots'}
 							class="align-baseline"
 							size={14}
 							strokeWidth={1}
@@ -108,8 +113,7 @@
 	<div class="flex justify-between">
 		<div class="flex gap-1 self-end">
 			<span>{responseStatus}</span>
-			{#if responseStatus === 'Streaming...'}
-			{/if}
+			{#if responseStatus === 'Streaming...'}{/if}
 		</div>
 		<div class="flex flex-col items-end">
 			{#if viewersCount !== undefined}
