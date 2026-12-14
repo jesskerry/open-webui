@@ -72,6 +72,7 @@
 	import { getOutputText, replaceOutputMessageText, type OutputItem } from './structuredOutput';
 	import { getChatContext } from '$lib/components/chat/context';
 	import LiveSessionWidget from './LiveSessionWidget.svelte';
+	import type { LiveSessionWidgetResponseStatus } from '$lib/types';
 
 	const { audioQueue, models } = getChatContext();
 
@@ -746,21 +747,19 @@
 		}
 	});
 
-  type ResponseStatus = 'Error' | 'Starting...' | 'Streaming...' | 'Complete';
-
-  const getResponseStatus = (message: MessageType): ResponseStatus => {
-    if (message.error) {
-      return 'Error';
-    } else if (!message.done) {
-      if (message.content) {
-        return 'Streaming...';
-      } else {
-        return 'Starting...';
-      }
-    } else {
-      return 'Complete';
-    }
-  };
+	const getResponseStatus = (message: MessageType): LiveSessionWidgetResponseStatus => {
+		if (message.error) {
+			return 'Error';
+		} else if (!message.done) {
+			if (message.content) {
+				return 'Streaming...';
+			} else {
+				return 'Starting...';
+			}
+		} else {
+			return 'Complete';
+		}
+	};
 </script>
 
 <DeleteConfirmDialog
@@ -819,10 +818,17 @@
 			{/if}
 
 			<div>
-				{#if isLastMessage}
-					<LiveSessionWidget messageId={message.id} chatId={chatId} responseStatus={getResponseStatus(message)} numSources={message?.sources?.length} viewersCount={liveParticipantsCount} />
-				{/if}
-				<!-- TODO REMOVE this is the div that shows up with chat-assistant and is the response text from the assistant -->
+				{#key chatId + ':' + message.id}
+					{#if isLastMessage}
+						<LiveSessionWidget
+							messageId={message.id}
+							{chatId}
+							responseStatus={getResponseStatus(message)}
+							numSources={message?.sources?.length}
+							viewersCount={liveParticipantsCount}
+						/>
+					{/if}
+				{/key}
 				<div class="chat-{message.role} w-full min-w-full">
 					<div>
 						{#if model?.info?.meta?.capabilities?.status_updates ?? true}

@@ -8,22 +8,26 @@
 		reduceLiveSessionWidget,
 		createInitialLiveSessionWidgetState
 	} from '$lib/apis/streaming/liveSessionWidget';
+	import type { LiveSessionWidgetResponseStatus } from '$lib/types';
 
 	// props
 	export let chatId: string;
 	export let messageId: string;
-	export let responseStatus: ResponseStatus;
+	export let responseStatus: LiveSessionWidgetResponseStatus;
 	export let viewersCount: number | undefined = undefined;
 	export let numSources = 0;
 
 	let widgetState = createInitialLiveSessionWidgetState();
+	let streamAbortController: AbortController | null = null;
+	let sseStreamError: boolean = false;
 
 	onMount(() => {
-    // dont call the mock SSE event stream if the response is already complete or errored
+		// dont call the mock SSE event stream if the response is already complete or errored
 		if (responseStatus === 'Complete' || responseStatus === 'Error') return;
 
-    // call the mock SSE event stream and update the widget state with each event
+		// call the mock SSE event stream and update the widget state with each event
 		const abortController = new AbortController();
+		streamAbortController = abortController;
 		void (async () => {
 			try {
 				const stream = await fetchMockWidgetStream(
@@ -34,15 +38,24 @@
 				);
 
 				for await (const update of stream) {
+					if (abortController.signal.aborted) break;
 					widgetState = reduceLiveSessionWidget(widgetState, update);
 				}
 			} catch (error) {
-				if (!abortController.signal.aborted) console.error(error);
+				if (!abortController.signal.aborted) {
+					console.error('Error with SSE stream', error);
+					sseStreamError = true;
+				}
 			}
 		})();
 
 		return () => abortController.abort();
 	});
+
+	// stop the stream if the status changes to complete or error
+	$: if (responseStatus === 'Complete' || responseStatus === 'Error') {
+		streamAbortController?.abort();
+	}
 </script>
 
 <div
@@ -52,18 +65,32 @@
 		<div>
 			<!-- steps timeline -->
 			{#each Object.entries(widgetState.steps) as [stepKey, step] (stepKey)}
-				<!-- if a step is running it gets a shimmer and ellipsis icon, completed steps display a checkmark -->
+				<!-- if a step is running it gets a shimmer and ellipsis icon, completed steps display a checkmark 
+         Unless there was an error with the stream, in which case running events get no shimmer and a - icon -->
 				<div
-					class={step.status === 'running' ? 'flex gap-1 shimmer dark:opacity-60' : 'flex gap-1'}
+					class={step.status === 'running' && !sseStreamError
+						? 'flex gap-1 shimmer dark:opacity-60'
+						: 'flex gap-1'}
 				>
 					<p>{step.label}</p>
 					{#if step.status === 'running'}
-						<Icon class="align-baseline" name="three-dots" size={14} strokeWidth={1} />
+						<Icon
+							name={sseStreamError ? 'minus' : 'three-dots'}
+							class="align-baseline"
+							size={14}
+							strokeWidth={1}
+						/>
 					{:else}
 						<Icon name="check" size={14} strokeWidth={2.5} />
 					{/if}
 				</div>
 			{/each}
+			{#if sseStreamError}
+				<div class="flex gap-1">
+					<p>Live progress unavailable</p>
+					<Icon name="xmark" size={14} strokeWidth={2.5} />
+				</div>
+			{/if}
 		</div>
 		<!-- metrics and viewers count -->
 		<div class="flex flex-col items-end">
@@ -79,11 +106,11 @@
 		</div>
 	</div>
 	<!-- footer with the response and websocket statuses -->
-   	<div class="flex justify-between">
+	<div class="flex justify-between">
 		<div class="flex gap-1 self-end">
 			<span>{responseStatus}</span>
 			{#if responseStatus === 'Streaming...'}
-				<!-- <Spinner className="size-3.5" /> -->
+				<!-- <Spinner className="size-3.5" /> TODO do i want this or want to delete it -->
 			{/if}
 		</div>
 		<div class="flex flex-col items-end">

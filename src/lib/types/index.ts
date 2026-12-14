@@ -48,3 +48,5 @@ export type WorkspaceContext = {
 		Record<import('$lib/stores').WorkspaceSection, number | null>
 	>;
 };
+
+export type LiveSessionWidgetResponseStatus = 'Error' | 'Starting...' | 'Streaming...' | 'Complete';
