@@ -1,36 +1,46 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Icon from '../FileNav/Icon.svelte';
 	import Spinner from '$lib/components/common/Spinner.svelte';
 	import { socketLost } from '$lib/stores';
-
-	// define interface for the timeline events
-	interface TimelineStep {
-		id: string;
-		label: string;
-		status: 'running' | 'complete';
-	}
-
-	const demoStep1 = {
-		id: 'step1',
-		label: 'Processing request',
-		status: 'complete'
-	};
-	const demoStep2 = {
-		id: 'step2',
-		label: 'Searching docs',
-		status: 'complete'
-	};
-	const demoStep3 = {
-		id: 'step3',
-		label: 'Querying database',
-		status: 'running'
-	};
+	import { fetchMockWidgetStream } from '$lib/apis/chats/liveSessionWidget';
+	import {
+		reduceLiveSessionWidget,
+		createInitialLiveSessionWidgetState
+	} from '$lib/apis/streaming/liveSessionWidget';
 
 	// props
+	export let chatId: string;
+	export let messageId: string;
 	export let responseStatus; // TODO does this need a placeholder?
 	export let viewersCount: number | undefined = undefined;
 	export let numSources = 0;
-	export let steps: TimelineStep[] = [demoStep1, demoStep2, demoStep3]; // TODO remove placeholder data once wired up
+
+	let widgetState = createInitialLiveSessionWidgetState();
+
+	onMount(() => {
+		if (responseStatus === 'Complete') return;
+
+		const abortController = new AbortController();
+		void (async () => {
+			try {
+				const stream = await fetchMockWidgetStream(
+					localStorage.token,
+					chatId,
+					messageId,
+					abortController.signal
+				);
+
+				for await (const update of stream) {
+					widgetState = reduceLiveSessionWidget(widgetState, update);
+				}
+			} catch (error) {
+				if (!abortController.signal.aborted) console.error(error);
+			}
+		})();
+
+		return () => abortController.abort();
+	});
 </script>
 
 <div
@@ -39,7 +49,7 @@
 	<div class="flex justify-between">
 		<div>
 			<!-- steps timeline -->
-			{#each steps as step (step.id)}
+			{#each Object.entries(widgetState.steps) as [stepKey, step] (stepKey)}
 				<!-- if a step is running it gets a shimmer and ellipsis icon, completed steps display a checkmark -->
 				<div
 					class={step.status === 'running' ? 'flex gap-1 shimmer dark:opacity-60' : 'flex gap-1'}
@@ -55,22 +65,30 @@
 		</div>
 		<!-- metrics and viewers count -->
 		<div class="flex flex-col items-end">
-			{#if viewersCount !== undefined}
-				<p>Viewers: {viewersCount}</p>
-			{/if}
 			{#if numSources > 0}
 				<p>Sources: {numSources}</p>
 			{/if}
+			{#each Object.entries(widgetState.metrics) as [metricKey, metric] (metricKey)}
+				<div class="flex gap-1">
+					<p>{metric.label}:</p>
+					<p>{metric.value}</p>
+				</div>
+			{/each}
 		</div>
 	</div>
 	<!-- footer with the response and websocket statuses -->
-	<div class="flex justify-between">
-		<div class="flex gap-1">
+   	<div class="flex justify-between">
+		<div class="flex gap-1 self-end">
 			<span>{responseStatus}</span>
 			{#if responseStatus === 'Streaming...'}
-				<Spinner className="size-3.5" />
+				<!-- <Spinner className="size-3.5" /> -->
 			{/if}
 		</div>
-		<p>WebSocket: {$socketLost ? 'Disconnected' : 'Connected'}</p>
+		<div class="flex flex-col items-end">
+			{#if viewersCount !== undefined}
+				<p>Viewers: {viewersCount}</p>
+			{/if}
+			<p>WebSocket: {$socketLost ? 'Disconnected' : 'Connected'}</p>
+		</div>
 	</div>
 </div>

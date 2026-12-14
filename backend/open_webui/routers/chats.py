@@ -1930,6 +1930,30 @@ async def mock_sse(
           "data": {"messageId": message_id, "type": "step", "id": "retrieval", "status": "complete"}
       },
       {
+          "type": "widget_delta",
+          "data": {"messageId": message_id, "type": "step", "id": "conversation", "label": "Checking conversation context", "status": "running"}
+      },
+      {
+          "type": "widget_delta",
+          "data": {"messageId": message_id, "type": "metric", "key": "mockConfidence", "label": "Mock Confidence", "value": 85}
+      },
+      {
+          "type": "widget_delta",
+          "data": {"messageId": message_id, "type": "step", "id": "conversation", "status": "complete"}
+      },
+      {
+          "type": "widget_delta",
+          "data": {"messageId": message_id, "type": "step", "id": "finalizing", "label": "Finalizing the answer", "status": "running"}
+      },
+      {
+          "type": "widget_delta",
+          "data": {"messageId": message_id, "type": "metric", "key": "mockConfidence", "label": "Mock Confidence", "value": 97}
+      },
+      {
+          "type": "widget_delta",
+          "data": {"messageId": message_id, "type": "step", "id": "finalizing", "status": "complete"}
+      },
+      {
           "type": "widget_done",
           "data": {"messageId": message_id}
       }
@@ -1945,6 +1969,7 @@ async def mock_sse(
     return StreamingResponse(
         event_stream(),
         media_type='text/event-stream',
+        headers={'Cache-Control': 'no-store'}
     )
         
 

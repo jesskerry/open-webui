@@ -820,7 +820,7 @@
 
 			<div>
 				{#if isLastMessage}
-					<LiveSessionWidget responseStatus={getResponseStatus(message)} numSources={message?.sources?.length} viewersCount={liveParticipantsCount} />
+					<LiveSessionWidget messageId={message.id} chatId={chatId} responseStatus={getResponseStatus(message)} numSources={message?.sources?.length} viewersCount={liveParticipantsCount} />
 				{/if}
 				<!-- TODO REMOVE this is the div that shows up with chat-assistant and is the response text from the assistant -->
 				<div class="chat-{message.role} w-full min-w-full">
