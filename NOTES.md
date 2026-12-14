@@ -97,7 +97,7 @@ The mock endpoint is only available when the backend runs in development mode. T
   - Setup: Start a response while the widget stream is active.
   - Steps: Use the Stop control before the response finishes.
   - Expected: The old stream stops updating the widget; existing progress remains visible.
-  - Observed: [Record what happened.]
+  - Observed: The stream stops and shimmer/running icons change to neutral.
 
 ## Deferred requirements
 In the "Testing And Verification" section, the spec mentions testing for "done/error events". The test data set provided documents `widget_delta` and `widget_done` without defining an error event’s name or payload. Given the time, I prioritized the documented event contract and core widget/lifecycle behavior. The current error handling covers transport failures and assistant response errors, but not an explicit SSE error event, such as `widget_error`. To add coverage for such a case, next steps would be:
