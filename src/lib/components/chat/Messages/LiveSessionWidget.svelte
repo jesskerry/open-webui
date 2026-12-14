@@ -12,15 +12,17 @@
 	// props
 	export let chatId: string;
 	export let messageId: string;
-	export let responseStatus; // TODO does this need a placeholder?
+	export let responseStatus: ResponseStatus;
 	export let viewersCount: number | undefined = undefined;
 	export let numSources = 0;
 
 	let widgetState = createInitialLiveSessionWidgetState();
 
 	onMount(() => {
-		if (responseStatus === 'Complete') return;
+    // dont call the mock SSE event stream if the response is already complete or errored
+		if (responseStatus === 'Complete' || responseStatus === 'Error') return;
 
+    // call the mock SSE event stream and update the widget state with each event
 		const abortController = new AbortController();
 		void (async () => {
 			try {

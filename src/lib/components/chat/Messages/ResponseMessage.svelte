@@ -746,12 +746,13 @@
 		}
 	});
 
-  // TODO make sure this is the right location for this
-  const getResponseStatus = (message: MessageType) => {
+  type ResponseStatus = 'Error' | 'Starting...' | 'Streaming...' | 'Complete';
+
+  const getResponseStatus = (message: MessageType): ResponseStatus => {
     if (message.error) {
       return 'Error';
     } else if (!message.done) {
-      if (message.content) { // TODO verify this is the best way to check this
+      if (message.content) {
         return 'Streaming...';
       } else {
         return 'Starting...';
@@ -760,7 +761,6 @@
       return 'Complete';
     }
   };
-
 </script>
 
 <DeleteConfirmDialog
